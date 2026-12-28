@@ -242,10 +242,10 @@ self.RIDE = new Promise(ride => {
 <div id="ui"><div class="load keep"><h1>Boris Bikes<span>A ride through London</span></h1><p role="status">Unfolding the map</p><div class="bar"><i></i></div></div></div>
 <script>(async () => {  
   await self.RIDE;
-  const at = self.APP = new URL('./assets/app-Cz_IttTG.js', document.baseURI).href;
+  const at = self.APP = new URL('./assets/app-DaKj4iZw.js', document.baseURI).href;
   if (!self.DecompressionStream) { document.querySelector('.load p').textContent = 'This browser is too old for the ride. Please update it, or try another one.'; return; }
   try {
-    const code = fetch('./assets/app-Cz_IttTG.z', { priority: 'high' });
+    const code = fetch('./assets/app-DaKj4iZw.z', { priority: 'high' });
     for (const n of ['ground', 'buildings', 'streets', 'layout']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: './data-30c515d626/' + n + '.z' }));
     const r = await code;
     if (!r.ok) throw r.status;
