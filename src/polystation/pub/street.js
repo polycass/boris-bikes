@@ -1,4 +1,4 @@
-// The Dog and Duck from the street: its noise, the light it throws on the pavement, and one Pub Club poster on a wall round the corner.
+// The Dog and Duck from the street: the glasses going inside, the light it throws on the pavement, and one Pub Club poster on a wall round the corner.
 import * as THREE from 'three';
 import { project, clamp, hash, U } from '../../data.js';
 import { FONT } from '../../kit.js';
@@ -12,17 +12,17 @@ const POST = { x: -250.288, z: -639.077, nx: -.4214, nz: -.9077, y: 1.02, w: 1.2
 export class Street {
   /** pub: the Pub. g: what it was given, with the props as well. */
   constructor(pub, g) {
-    this.pub = pub; this.g = g; const [x, z] = project(...meta.at), L = g.props.L, D = pub.door; this.x = x; this.z = z; this.way = this.open = 1; this.t = 0; this.clink = 3; this.on = false;
-    if (L.pub_front) L.pub_front = L.pub_front.filter(o => Math.hypot(o.x - D.x, o.z - D.z) > 9); // the pub plays its own noise here, so the town's stock pub on the same spot is dropped from the list the ears go by
+    this.pub = pub; this.g = g; const [x, z] = project(...meta.at), L = g.props.L, D = pub.door; this.x = x; this.z = z; this.way = this.open = 1; this.t = 0; this.clink = 3;
+    if (L.pub_front) L.pub_front = L.pub_front.filter(o => Math.hypot(o.x - D.x, o.z - D.z) > 9); // the pub makes its own sounds here, without the chatter, so the town's stock pub on the same spot is dropped from the list the ears go by
     g.scene.add(this.spill = this.light(), this.poster = this.paste());
   }
   /** Every frame, after the camera is set. on: whether anybody is out there to hear and see it. */
   update(dt, cam, on) {
     const D = this.pub.door, { x, y, z } = cam.position, dx = D.x - x, dz = D.z - z, d = Math.hypot(dx, dz), m = this.g.sound.m, S = this.g.bike.s; this.spill.visible = Math.hypot(this.x - x, this.z - z) < 70 && y < 40; this.poster.visible = Math.hypot(POST.x - x, POST.z - z) < 140 && y < 40;
-    if (!m) return; if (!on || d > EAR || y > 25) { if (this.on) m.set('snug', 0, 1, 600, m.ui, 0, .25); this.on = false; return; } this.on = true;
+    if (!m) return; if (!on || d > EAR || y > 25) return;
     if ((this.t -= dt) < 0) { this.t = .4; this.open = S.clear(x, z, D.x + D.nx * .8, D.z + D.nz * .8) ? 1 : 0; } this.way += (this.open - this.way) * Math.min(1, dt * 2.5); // round a corner it fades, rather than being cut
     const e = cam.matrixWorld.elements, late = { morning: .6, noon: .75, golden: .9, night: 1 }[this.g.sky.key] ?? .8, hush = .4 + .6 * this.way, pan = clamp((dx * e[0] + dz * e[2]) / (d || 1), -1, 1) * .85 * clamp(d / 4, 0, 1), gain = .5 * (1 - d / EAR) ** 2 / (1 + Math.max(0, d - 1.5) * .2) * hush * late, low = 420 + 3400 * Math.exp(-Math.max(0, d - 1) / 5.5) * hush; // through glass and brick only the low part gets out
-    m.set('snug', gain, 1, low, m.ui, pan, .16); if (d < 26 && (this.clink -= dt) < 0) { this.clink = 3 + Math.random() * 7; m.shot('clink' + Math.floor(Math.random() * 3), { gain: Math.min(.4, gain * 1.5) * .32, pan, low: low * 1.6, bus: m.ui, send: .1 }); }
+    if (d < 26 && (this.clink -= dt) < 0) { this.clink = 3 + Math.random() * 7; m.shot('clink' + Math.floor(Math.random() * 3), { gain: Math.min(.4, gain * 1.5) * .32, pan, low: low * 1.6, bus: m.ui, send: .1 }); }
   }
   /** Light on the flagstones: what lies there is made brighter and warmer, so the stone still shows. It stops short of the kerb. */
   light() {

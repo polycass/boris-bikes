@@ -100,9 +100,9 @@ export class Pub {
     bike.place(...to);
   }
   /** From the room to the street, at once. */
-  out() { const { finish, bike, root } = this.g; this.bar.drop(); this.hush(); this.inside = false; this.outlook.rest(); bike.rider(true); root.classList.remove('inpub'); this.quiet(); finish.look = this.look; finish.fresh = true; this.pads.classList.add('off'); }
+  out() { const { finish, bike, root } = this.g; this.bar.drop(); this.hush(); this.inside = false; this.outlook.rest(); bike.rider(true); root.classList.remove('inpub'); this.letGo(); finish.look = this.look; finish.fresh = true; this.pads.classList.add('off'); }
   /** The menu opens over the pub, or closes again. */
-  pause(on) { this.pads.classList.toggle('off', on); if (on) { this.quiet(); this.bar.back(); this.g.ui.hint(''); } }
+  pause(on) { this.pads.classList.toggle('off', on); if (on) { this.letGo(); this.bar.back(); this.g.ui.hint(''); } }
   drag(dx, dy) { const a = this.at; a.yaw += dx * .0034; a.pitch = clamp(a.pitch - dy * .003, -1.2, 1.1); }
   key(k) { if (this.busy) return; if (k === 'back') return this.bar.back() || this.leave(); if (k === 'use' && this.advert()) return this.follow(); if (k === 'use' && !this.bar.use() && this.byDoor()) this.leave(); }
   /** A key as it goes down: Q to leave, and those that mean something else while you choose. Returns true when taken. */
@@ -132,10 +132,9 @@ export class Pub {
     const { blocks, inside } = this.room.walk; return !blocks.some(b => Math.hypot(x - clamp(x, b.x0, b.x1), z - clamp(z, b.z0, b.z1)) < BODY) && inside.some(b => x > b.x0 + BODY && x < b.x1 - BODY && z > b.z0 + BODY && z < b.z1 - BODY);
   }
   hear(dt) {
-    const m = this.g.sound.m; if (!m) return; m.set('snug', .3, 1, 9000, m.ui, 0, .5);
+    const m = this.g.sound.m; if (!m) return;
     if ((this.clink -= dt) < 0) { this.clink = 4 + Math.random() * 9; m.shot('clink' + Math.floor(Math.random() * 3), { gain: .035, low: 3200, pan: (Math.random() - .5) * 1.4, bus: m.ui }); }
   }
-  quiet() { this.letGo(); this.g.sound.m?.set('snug', 0, 1, 9000, this.g.sound.m.ui); }
   draw(dt) {
     const { camera, finish } = this.g, a = this.at, s = a.step / .72 * Math.PI, up = Math.sin(s * 2) * .014 * a.bob, side = Math.sin(s) * .009 * a.bob; const dip = this.bar.dip || 0; camera.position.set(a.x + Math.cos(a.yaw) * side - dip * .2, EYE + up - dip * .2, a.z + Math.sin(a.yaw) * side); camera.rotation.set(a.pitch, -a.yaw, 0, 'YXZ'); this.sway.view(camera, this.haze.tip);
     const fov = camera.aspect < 1 ? 78 : 66; if (camera.fov !== fov || camera.near !== .08) { camera.fov = fov; camera.near = .08; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); this.bar.draw(camera, dt, this.t);

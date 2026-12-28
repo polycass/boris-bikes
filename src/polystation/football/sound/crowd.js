@@ -15,10 +15,10 @@ const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export function createCrowd({ say, front }) {
   let danger = 0, excite = 0, sulk = 0, up = 0, clapAt = 0, note = 0, round = 0, party = 0, heartAt = 0, oohAt = -9, breath = null, source = null, beds = null;
 
-  /** The two murmurs run all the time, at nothing. The town's own crowd stands in if the recordings are missing. */
+  /** The two murmurs run all the time, at nothing. Without the recordings there is none: the town's own chatter grates under a whole match. */
   function lay(m, desk, pots) {
     if (desk.beds) return desk.beds; const c = m.c, make = name => { const b = pots[name]; if (!b) return null; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = b.spare; s.loopEnd = b.duration - b.spare; f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = BED.low[0]; g.gain.value = 0; s.connect(f).connect(g).connect(desk.bed); s.start(0, b.spare + Math.random() * 6); return { g: g.gain, f: f.frequency, r: s.playbackRate }; };
-    return desk.beds = { calm: make('bed0') || m.bed.call({ c, bank: m.bank, beds: {} }, 'crowd', desk.bed), lively: make('bed1') };
+    return desk.beds = { calm: make('bed0'), lively: make('bed1') };
   }
 
   /** Claps on the beat, a little ahead of time so that they never stumble with the frame rate. */
