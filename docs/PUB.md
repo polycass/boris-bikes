@@ -78,6 +78,7 @@ For the pub (what the checks share is in `tools/pub.mjs`; `SITE=dist` in front p
 | `node tools/pubbar.mjs [1-6] [--thursday] [--touch]` | orders and drinks (1, Genius, if no number is given) |
 | `node tools/pubneck.mjs [--touch]` | sips and necks |
 | `node tools/pubhome.mjs test\|touch\|crash\|fall\|out\|looks\|spots [part,part] [--phone] [--night] [--rain] [--reduced]` | the way home |
+| `node tools/publate.mjs` | going in while a jump to East London still loads |
 | `node tools/pubdrunk.mjs pub\|day\|night\|numbers\|speed` | the drunk look, and its numbers |
 
 These do not notice a black or wrong picture: open the pictures too. `pubdrunk.mjs numbers` and `tools/test.mjs jobs` read the source files, so they only run without `SITE=dist`.
