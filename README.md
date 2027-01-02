@@ -6,6 +6,7 @@ A 3D cycling game set in London, in the browser. Take a hire bike from one of 40
 - Deliveries, a photo album of London symbols, golden bells and a tour of startup offices
 - Other people riding the same streets, if you run the shared London
 - London's real hour, sunlight and weather, every time you open it: see [docs/LIVE.md](docs/LIVE.md)
+- A pub you can walk into: the Dog and Duck in Soho, and the ride home afterwards: see [docs/PUB.md](docs/PUB.md)
 - East London, from Shoreditch to Canary Wharf, which loads as you ride towards it: see [docs/PIECES.md](docs/PIECES.md)
 - Today's real road closures, road works and queues, and the bikes really at each dock: see [docs/LIVE.md](docs/LIVE.md)
 - The Tube: ride up to any of 53 real stations, choose another, and come up there: see [docs/TUBE.md](docs/TUBE.md)
