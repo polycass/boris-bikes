@@ -13,7 +13,6 @@ import { Street } from './street.js';
 import { Outlook } from './outlook.js';
 
 const EYE = 1.62, BODY = .22, WALK = 1.7, HURRY = 2.7, REACH = 6.5, WAKE = 300, FADE = .28;
-const XPAGE = 'https://x.com/pubclublondon'; // Pub Club
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 
 export class Pub {
@@ -25,7 +24,7 @@ export class Pub {
     this.pads = box('pads pubpads off', '<button class="go">Order</button><button>Leave</button>'); this.sayEl = box('pubsay off'); this.sayEl.setAttribute('role', 'status'); this.dark = box('pubdark', '<div class="pubsign" aria-hidden="true"><b>The Dog</b><i>and</i><b>Duck</b><span></span></div>');
     this.drunk = new Drunk(); this.haze = new Haze(g, this.drunk); this.sway = new Sway(this.drunk, sound); this.stop = new Stop(root, sound, this.drunk); this.wake = new Wake(this, g); this.streamers = new Streamers(bike, ui, sound); this.onPint.push(() => this.streamers.win()); this.outside = new Street(this, g);
     // a sip starts as the button goes down and can be held on; everything else waits for the click
-    const [go, out] = this.pads.children; let sipped = false; this.go = go; out.onclick = () => this.key('back'); go.onpointerdown = e => { sipped = !!this.bar?.holding && !this.advert(); if (sipped) { go.setPointerCapture(e.pointerId); this.pressed = true; this.key('use'); } }; go.onlostpointercapture = () => this.letGo(); go.onclick = () => { if (!sipped) this.key('use'); };
+    const [go, out] = this.pads.children; let sipped = false; this.go = go; out.onclick = () => this.key('back'); go.onpointerdown = e => { sipped = !!this.bar?.holding; if (sipped) { go.setPointerCapture(e.pointerId); this.pressed = true; this.key('use'); } }; go.onlostpointercapture = () => this.letGo(); go.onclick = () => { if (!sipped) this.key('use'); };
     addEventListener('keydown', e => { if (e.code === 'KeyE') this.pressed = true; }, true); addEventListener('keyup', e => { if (e.code === 'KeyE') this.letGo(); }); addEventListener('blur', () => this.letGo());
   }
   /** Busy: going in or out, unlocking the bike, or lying in the road. The bike is held and the keys do nothing. */
@@ -104,15 +103,12 @@ export class Pub {
   /** The menu opens over the pub, or closes again. */
   pause(on) { this.pads.classList.toggle('off', on); if (on) { this.letGo(); this.bar.back(); this.g.ui.hint(''); } }
   drag(dx, dy) { const a = this.at; a.yaw += dx * .0034; a.pitch = clamp(a.pitch - dy * .003, -1.2, 1.1); }
-  key(k) { if (this.busy) return; if (k === 'back') return this.bar.back() || this.leave(); if (k === 'use' && this.advert()) return this.follow(); if (k === 'use' && !this.bar.use() && this.byDoor()) this.leave(); }
+  key(k) { if (this.busy) return; if (k === 'back') return this.bar.back() || this.leave(); if (k === 'use' && !this.bar.use() && this.byDoor()) this.leave(); }
   /** A key as it goes down: Q to leave, and those that mean something else while you choose. Returns true when taken. */
   choose(code) {
     if (code === 'KeyQ') { this.key('back'); return true; } const B = this.bar, n = +/^Digit([1-6])$/.exec(code)?.[1], step = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[code]; if (B?.state !== 'choose') return false;
     if (step) B.move(step); else if (n || code === 'Enter' || code === 'Space') { if (n) { B.pick = n - 1; B.mark(); } B.order(); } else return false; return true;
   }
-  /** Pub Club's regular or chalkboard in front of you. With a drink in hand it is offered once, so that sipping never opens the page again. */
-  advert() { const B = this.bar; return !this.wake.on && (!B.state || B.state === 'hold' && !this.followed) && this.people.advert(this.at); }
-  follow() { this.followed = true; window.open(XPAGE, '_blank', 'noopener'); this.say('Pub Club regular', 'See you Thursday, then.'); this.shy = 7; }
   byDoor() { const e = this.room.exit, a = this.at; return Math.hypot(a.x - e.x, a.z - e.z) < e.r; }
   /** I = { go, back, left, right, turnL, turnR, sprint, slide }: held keys, and how far a thumb has slid. */
   sim(dt, I) {
@@ -123,7 +119,7 @@ export class Pub {
     this.t += dt; B.update(dt, this.t); this.people.update(dt, a, B.arm); this.outlook.live(dt); this.hear(dt); if (this.saying > 0 && (this.saying -= dt) <= 0) this.sayEl.classList.add('off');
     this.shy -= dt; if (this.shy < 0 && this.saying <= 0 && !['choose', 'pour'].includes(B.state)) { const p = this.people.facing(a); if (p) { this.say(p.name, this.people.line(p)); p.speak = this.people.t + 4; this.shy = 7; } }
     // the round button, the hint, and the hint on a phone if it is another
-    const E = '<kbd class="tap">E</kbd> ', door = this.byDoor(), [word, hint, tap = hint] = this.wake.on || B.state === 'pour' ? ['', ''] : B.state === 'choose' ? ['Pour', '<kbd>A</kbd> <kbd>D</kbd> to choose, <kbd>E</kbd> to order', 'Tap what you want'] : this.advert() ? ['Follow', E + 'Follow Pub Club on X']
+    const E = '<kbd class="tap">E</kbd> ', door = this.byDoor(), [word, hint, tap = hint] = this.wake.on || B.state === 'pour' ? ['', ''] : B.state === 'choose' ? ['Pour', '<kbd>A</kbd> <kbd>D</kbd> to choose, <kbd>E</kbd> to order', 'Tap what you want']
       : B.holding ? [B.kind === 'crisps' ? 'Eat' : 'Sip', ...(door ? ['Pints stay in the pub'] : B.kind === 'crisps' ? [E + 'Have a crisp'] : [E + 'Take a sip, hold to neck it', 'Tap Sip, or hold it to neck the lot'])] : B.state ? [''] : B.near(a) ? ['Order', E + 'Order at the bar'] : door ? ['', E + 'Back to your bike'] : [''];
     if (word !== this.word) { this.word = word; this.go.textContent = word || 'Order'; this.go.classList.toggle('off', !word); } if (hint !== undefined) { ui.hint(root.classList.contains('touch') ? tap : hint); this.told = 0; } else if (performance.now() > this.told) ui.hint('');
   }

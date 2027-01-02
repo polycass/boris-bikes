@@ -10,7 +10,7 @@
 @media (max-width: 640px) { .pubmenu { display: grid; grid-template-columns: 1fr 1fr; width: calc(100vw - 24px); bottom: 18px } .pubsay { top: 68px } #ui:has(.pubmenu:not(.off)) .pubpads { opacity: 0; visibility: hidden } #ui:has(.pubmenu:not(.off)) .hint { bottom: 200px } }
 .inpub .hint { bottom: 104px }
 .pubpads .go { display: block; animation: none } /* the landing page of a build has a .go of its own */
-.map > button.pub { display: flex; align-items: center; gap: 8px; background: #289ad7; color: #fff; border-color: #fff; padding: 5px 10px 5px 7px; z-index: 2 } .map > button.pub img { height: 26px; width: auto; display: block } .map > button.pub:hover, .map > button.pub:focus-visible { background: #1b7db1 }
+.map > button.pub { display: flex; align-items: center; gap: 8px; background: #289ad7; color: #fff; border-color: #fff; padding: 5px 10px 5px 7px; z-index: 2 } .map > button.pub i { width: 15px; height: 21px; border-radius: 2px 2px 4px 4px; background: linear-gradient(#fff3d8 26%, #f0b62c 26%) } .map > button.pub:hover, .map > button.pub:focus-visible { background: #1b7db1 }
 /* ---- the ride home: the unlocking test (pub/stop.js) and waking up (pub/wake.js) */
 .stop { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #0b0d1080; pointer-events: auto; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .3s, visibility .3s, background .4s }
 .stop.gone { background: #0b0d1000 } .stop.gone .stglass { animation: stgone .5s .65s cubic-bezier(.6, 0, .9, .4) forwards } @keyframes stgone { to { translate: 0 110vh } }

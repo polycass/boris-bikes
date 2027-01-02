@@ -1,5 +1,5 @@
 // How the picture changes as the pints go down: one more pass after the finish, and only when there is something to show.
-// Genius: dark, heavy edges, slow trails. Pub Club Pilsner: golden and glowing. London Ride: stars on the lights. Polygamy: a slight purple haze and two of everything, then three.
+// Genius: dark, heavy edges, slow trails. Soho Pilsner: golden and glowing. London Ride: stars on the lights. Polygamy: a slight purple haze and two of everything, then three.
 import * as THREE from 'three';
 import { damp, clamp } from '../../data.js';
 import { rise } from './drunk.js';

@@ -1,7 +1,7 @@
 // Ordering, pouring and drinking. Pick from the bar, watch it poured, then one press a sip. Pints stay in the pub.
 import * as THREE from 'three'; import { clamp, damp } from '../../data.js'; import { Pint, crisps, BEERS } from './glass.js'; import { Drink, LONG, AWAY } from './drink.js'; import { OUT } from './drunk.js';
 const TAP = -1.37, MAT = -1.07, TOP = 1.1, TRAY = 1.108, LOW = .885, LOW_X = -1.565, /* out of sight behind the counter */ SIPS = 6, BITES = 5, GAPS = [-1.92, -2.26, -2.58, -3.3], /* between the pumps, where an empty can be stood and fetched */ smooth = t => (t = clamp(t, 0, 1)) * t * (3 - 2 * t), part = (a, b, t) => smooth((t - a) / (b - a)), ease = t => (t = clamp(t, 0, 1)) * t * t * (t * (t * 6 - 15) + 10), UP = new THREE.Vector3(0, 1, 0), ax = new THREE.Vector3(), turn = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), at = new THREE.Vector3(), slant = new THREE.Euler(-.25, Math.PI / 2, 0, 'YXZ');
-export const MENU = [['genius', 'Genius'], ['pilsner', 'Pub Club Pilsner'], ['polygamy', 'Polygamy IPA'], ['ride', 'London Ride'], ['water', 'Tap water'], ['crisps', 'Crisps']];
+export const MENU = [['genius', 'Genius'], ['pilsner', 'Soho Pilsner'], ['polygamy', 'Polygamy IPA'], ['ride', 'London Ride'], ['water', 'Tap water'], ['crisps', 'Crisps']];
 const HELD = { genius: ['stout', 'stoutlow'], pilsner: ['lager', 'lagerlow'], ride: ['ale', 'alelow'], polygamy: ['ale', 'lagerlow'] };
 const FULL = .97, NECK = .35 /* of a glass a second, for as long as the button is held */, LONGER = .33 /* seconds: a tap is shorter */, QUICK = 5 /* seconds from full to empty, or quicker: that comes back up */, WAIT = 1.2, EMPTY = -1.03, BIN = -1.7;
 export class Bar {

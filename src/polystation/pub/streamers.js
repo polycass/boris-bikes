@@ -1,4 +1,4 @@
-// Tinsel streamers for the handlebar ends, Pub Club blue and cream: the prize for the first pint. One mesh, one draw for both sides.
+// Tinsel streamers for the handlebar ends, sky blue and cream: the prize for the first pint. One mesh, one draw for both sides.
 // Each side hangs on two small weights that swing in the street's own air (six numbers a side); the strands are bent along them in the vertex shader.
 import * as THREE from 'three';
 import { U, clamp, damp, hash } from '../../data.js';

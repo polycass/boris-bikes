@@ -892,6 +892,17 @@ export const CREDITS = [
   ]
  },
  {
+  "id": "tx-leather-red-02",
+  "name": "Leather Red 02",
+  "by": "Rob Tuytel",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/leather_red_02",
+  "changed": "made smaller and toned for the seats in the Dog and Duck",
+  "usedBy": [
+   "photograph"
+  ]
+ },
+ {
   "id": "tx-medieval-blocks-03",
   "name": "Medieval Blocks 03",
   "by": "Rob Tuytel",
@@ -909,6 +920,28 @@ export const CREDITS = [
   "licence": "CC0",
   "url": "https://github.com/makehumancommunity/mpfb2",
   "changed": "26 bodies shaped from the targets, posed and thinned; all clothes, hair, skin and colours are made by our own code",
+  "usedBy": [
+   "photograph"
+  ]
+ },
+ {
+  "id": "tx-pub-wood",
+  "name": "Wood grain",
+  "by": "Poly Haven",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/textures/wood",
+  "changed": "made smaller and toned for the panelling in the Dog and Duck",
+  "usedBy": [
+   "photograph"
+  ]
+ },
+ {
+  "id": "tx-red-brick-03",
+  "name": "Red Brick 03",
+  "by": "Rob Tuytel",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/red_brick_03",
+  "changed": "cropped and toned for the walls inside the Dog and Duck",
   "usedBy": [
    "photograph"
   ]
@@ -964,6 +997,17 @@ export const CREDITS = [
   "licence": "CC0",
   "url": "https://polyhaven.com/a/stone_tile_wall",
   "changed": "single tiles cut out, enlarged, colour removed, laid again as Portland stone",
+  "usedBy": [
+   "photograph"
+  ]
+ },
+ {
+  "id": "tx-wood-floor-worn",
+  "name": "Wood Floor Worn",
+  "by": "Dimitrios Savva",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/wood_floor_worn",
+  "changed": "cropped and toned for the floorboards of the Dog and Duck",
   "usedBy": [
    "photograph"
   ]

@@ -4,6 +4,7 @@ Built: the front, both rooms, walking, the landlady, regulars, Orwell, the Thurs
 
 | File | What |
 |---|---|
+| `cut.js` | A sleeve or a hand cut out of a body |
 | `index.js` | The door, walking, and the hooks. `finished(kind)` runs the `onPint` list; `gate(then, back, cancel)` puts the STOP test in front of `then`; `busy` holds the player and the bike still |
 | `drunk.js` | `level` (pints still at work) and `row` (pints since fully sober). `rise(level, table)` reads a strength between 0, 1, 3, 5, 6, 8 and 11 pints |
 | `haze.js` | The picture, one pass after the finish. `haze.tip` 0 to 1 rolls the view over and blacks it out |
@@ -15,34 +16,33 @@ Built: the front, both rooms, walking, the landlady, regulars, Orwell, the Thurs
 | `pub.css` | Everything of the pub's on the screen, fetched by `index.js` |
 | `lady-motion.js` | How the landlady moves |
 | `barmaid.js` | The landlady: one of the game's own people (`mum`), drawn with hands that have fingers |
-| `people.js` | Regulars, Orwell, the Thursday club, your own arm. The club is placed once, while the room loads, and never within 1.3 m along the counter of any pump, so that nobody stands in your view while you order |
+| `people.js` | Regulars, Orwell, the Thursday crowd, your own arm. The crowd is placed once, while the room loads, and never within 1.3 m along the counter of any pump, so that nobody stands in your view while you order |
 | `rosie.js` | You in the mirrors: Rosie, the game's lead, with the shapes the street has already loaded, following the walkers' movements. Your own sleeve and hand take her colours |
 | `bar.js`, `glass.js` | Ordering, pouring and sipping; the glass and the crisps |
 | `room.js`, `room/` | The room and its painted walls and signs |
 | `outlook.js` | The real street in the windows and the mirrors |
 
-The landlady is the game's `mum` (any woman in `src/people/cast.js` works). She stands, walks and looks about as the walkers do (`src/people/pose.js`); `lady-motion.js` adds where she leans and where her hands go. Her hands are the customer's hand in her own skin colour: `public/data/hand.json`, made from Rosie's own sculpt by `node tools/pubhand.mjs`. The pub's murmur is `snug` in `src/sound/cook.js`.
+The landlady is the game's `mum` (any woman in `src/people/cast.js` works). She stands, walks and looks about as the walkers do (`src/people/pose.js`); `lady-motion.js` adds where she leans and where her hands go. Her hands are the customer's hand in her own skin colour: `public/data/hand.json`, made from Rosie's own sculpt by `node tools/pubhand.mjs`.
 
 **Place**
 - The Dog and Duck, Soho. The front is corrected to the real one: black ground floor with gold lettering, black awnings, red geraniums, hanging signs, cream brick above with red bands.
 - Inside: front bar and back room, in first person. Stairs are there but roped off.
 - The look is the pub before its summer 2026 refurbishment. Sizes are worked out from the map outline (about 11.2 x 3.8 m).
-- Pub Club shows only inside: a reserved table, two chalkboards, beer mats.
-- A Pub Club regular is in every day, by the stairs. Pub Club's logo is printed on the chest and back of the hoodie (`pub/print.js`). Face the regular or a chalkboard and press E (on a phone, Follow) to open Pub Club's X page, x.com/pubclublondon, in a new tab. The address is `XPAGE` in `src/polystation/pub/index.js`.
-- A bartender, five or six regulars who each say a line, and George Orwell in the corner. On real Thursdays it is packed with the club.
-- On the city map with its own Pub Club marker. In the street, noise and light from the door, and one Pub Club poster in Soho, on the blind brick wall down Frith Street.
-- Wood, floorboards, leather and brick use scanned materials, in `public/data/pub-pbr/`. If a file does not load, that surface stays a plain colour.
+- Everything printed in it (chalkboards, beer mats, pump badges, the poster) is the pub's own, made up for the game. No real brands or logos.
+- A bartender, five or six regulars who each say a line, and George Orwell in the corner. On real Thursdays it is packed.
+- On the city map with its own marker, a pint. In the street, noise and light from the door, and one poster for the pub in Soho, on the blind brick wall down Frith Street.
+- Wood, floorboards, leather and brick use scanned materials, in `public/data/pub-pbr/`, credited in `src/credits/`. If a file does not load, that surface stays a plain colour.
 - The landlady looks at you, works the pumps with her own hand (the lever moves, and a glass comes from under the counter), says "Hello, love." when you come in and "Mind how you go." as you go to the door.
 
 **Drinking**
 - Park, press E at the door, step in. The bike waits outside. Pints stay in the pub.
 - Pick a pump, watch the pour, tap E (or Sip) for a sip, or hold it to neck the pint in about four seconds; let go and what is left stays in the glass (`NECK` in `bar.js`, checked by `tools/pubneck.mjs`). A whole beer gone in under five seconds (`QUICK`) comes back up as a burp (`public/data/pub-sound/burp.mp3`, a public domain recording: [Burp.ogg](https://commons.wikimedia.org/wiki/File:Burp.ogg)), and the landlady has a word. Everything is free. Water and crisps come from the bar too.
-- Pumps: Genius, Pub Club Pilsner, PolyStation Polygamy (IPA), London Ride (an amber bitter). All the same strength.
+- Pumps: Genius, Soho Pilsner, Polygamy (IPA), London Ride (an amber bitter). All the same strength.
 
 **Getting drunk**
 - Each pint takes three minutes to wear off. Water takes one off at once. Crisps soften the next one.
 - Pint 1 almost nothing, 3 wobble and drifting steering, 5 blur and late brakes, 6 and over double vision, lagging steering and a pull to one side.
-- The haze builds with each pint. The latest pint sets the look. Genius: dark, heavy edges, slow trails. Pub Club Pilsner: golden and glowing. London Ride: star-shaped glints on lights. Polygamy: a slight purple haze from the first pint, two of everything, then three.
+- The haze builds with each pint. The latest pint sets the look. Genius: dark, heavy edges, slow trails. Soho Pilsner: golden and glowing. London Ride: star-shaped glints on lights. Polygamy: a slight purple haze from the first pint, two of everything, then three.
 - No limit at the bar. Twelve without fully sobering up is a blackout: the screen tips, goes black, and you wake at a rarer spot: a sailing barge, HMS Belfast, or the top of Nelson's Column. Then you are set down beside the bike, with one pint left and no STOP test.
 
 **Riding home**
@@ -51,7 +51,7 @@ The landlady is the game's `mum` (any woman in `src/people/cast.js` works). She 
 - The eyes stay shut until everything near the spot is loaded and drawn. With reduced motion there is no rolling and no blinking, only a plain fade.
 
 **Reward**
-- The first pint unlocks tinsel streamers for the handlebar ends, Pub Club sky blue and cream, kept for good. On and off in Menu, Bike.
+- The first pint unlocks tinsel streamers for the handlebar ends, sky blue and cream, kept for good. On and off in Menu, Bike.
 
 **Phones**
 - The riding controls stay as they are: hold anywhere to pedal, slide to steer.

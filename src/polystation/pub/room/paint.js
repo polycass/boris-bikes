@@ -2,4 +2,4 @@
 import { sheets, lettering } from './textures.js';
 import { maps } from './maps.js';
 const flat = c => createImageBitmap(c, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }); // the graphics card wants them bottom row first
-onmessage = async ({ data }) => { if (!data) return; try { const px = sheets(data), mp = await maps(px, data.scans), gold = await flat(lettering()); postMessage({ px, mp, gold }, [px.buffer, mp.buffer, gold]); } catch (e) { postMessage({ failed: String(e) }); } };
+onmessage = async ({ data }) => { if (!data) return; try { const px = sheets(), mp = await maps(px, data.scans), gold = await flat(lettering()); postMessage({ px, mp, gold }, [px.buffer, mp.buffer, gold]); } catch (e) { postMessage({ failed: String(e) }); } };

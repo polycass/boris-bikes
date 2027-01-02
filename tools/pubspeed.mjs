@@ -1,4 +1,4 @@
-// How fast the PolyStation parts draw. Always alone, on the finished build:
+// How fast the pub and the ride home draw. Always alone, on the finished build:
 // npm run build && SITE=dist node tools/pubspeed.mjs [scene,scene...] [--laptop] [--thursday]
 // --doors n: in and out n times sober and n times after three pints, the worst frame seen and the worst with the screen black.
 // Without --laptop 2560 x 1440; with it 1512 x 982 at two pixels to the point.

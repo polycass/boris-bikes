@@ -1,5 +1,5 @@
 // The barmaid: one of the game's own people (src/people), with hands that have real fingers. What she wants comes from lady-motion.js; here it is drawn.
-import * as THREE from 'three'; import { Crowd, loadBody } from '../../people/crowd.js'; import { palette } from '../../people/cast.js'; import { Motion } from './lady-motion.js'; import { Hand, Arm } from './hand.js'; import { opened, part } from './print.js';
+import * as THREE from 'three'; import { Crowd, loadBody } from '../../people/crowd.js'; import { palette } from '../../people/cast.js'; import { Motion } from './lady-motion.js'; import { Hand, Arm } from './hand.js'; import { opened, part } from './cut.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), S = V(), W = V(), pole = V(), n = V(), away = new THREE.Matrix4();
 
 export class Barmaid {

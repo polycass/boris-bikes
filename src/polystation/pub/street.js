@@ -1,4 +1,4 @@
-// The Dog and Duck from the street: the glasses going inside, the light it throws on the pavement, and one Pub Club poster on a wall round the corner.
+// The Dog and Duck from the street: the glasses going inside, the light it throws on the pavement, and one of its posters on a wall round the corner.
 import * as THREE from 'three';
 import { project, clamp, hash, U } from '../../data.js';
 import { FONT } from '../../kit.js';
@@ -40,16 +40,16 @@ export class Street {
   }
   /** One sheet, pasted up by hand: one corner has let go and curls. */
   paste() {
-    const { x, y, z, nx, nz, w, h } = POST, g = new THREE.PlaneGeometry(w, h, 18, 27), P = g.attributes.position, cv = Object.assign(document.createElement('canvas'), { width: 768, height: 1152 }), t = new THREE.CanvasTexture(cv), logo = new Image(), R = .133;
+    const { x, y, z, nx, nz, w, h } = POST, g = new THREE.PlaneGeometry(w, h, 18, 27), P = g.attributes.position, cv = Object.assign(document.createElement('canvas'), { width: 768, height: 1152 }), t = new THREE.CanvasTexture(cv), R = .133;
     for (let i = 0; i < P.count; i++) { const c = Math.max(0, P.getX(i) + P.getY(i) - (w + h) / 2 + .25), a = Math.min(2, c / R), s = (R * Math.sin(a) - c) * Math.SQRT1_2; P.setXYZ(i, P.getX(i) + s, P.getY(i) + s, .006 + R * (1 - Math.cos(a))); } g.computeVertexNormals();
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; logo.onload = () => { print(cv, logo); t.needsUpdate = true; }; print(cv); logo.src = './brand/pubclub.png';
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; print(cv);
     const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: .78, side: THREE.DoubleSide })); o.name = 'poster'; o.castShadow = o.receiveShadow = true; o.position.set(x, y + h / 2, z); o.rotation.set(0, Math.atan2(nx, nz), -.012, 'YXZ'); return o;
   }
 }
-/** The sheet itself: two inks on cream paper, creased by the paste. The logo is the club's own file, laid on as it is. */
-function print(cv, logo) {
-  const c = cv.getContext('2d'), W = cv.width, H = cv.height, M = 34, w = W - M * 2, mid = 716, r = n => hash(n, 91); c.fillStyle = CREAM; c.fillRect(0, 0, W, H); c.fillStyle = BLUE; c.fillRect(M, M, w, mid - M); if (logo) { const h = (w - 56) * logo.naturalHeight / logo.naturalWidth; c.drawImage(logo, M + 28, (M + mid - h) / 2, w - 56, h); }
-  c.textAlign = 'center'; for (const [t, y] of [['thursdays', 936], ['the dog and duck, 18 bateman street', 1052]]) { c.font = `700 100px ${FONT}`; c.font = `700 ${100 * (w - 6) / c.measureText(t).width}px ${FONT}`; c.fillText(t, W / 2, y); }
+/** The sheet itself: two inks on cream paper, creased by the paste. */
+function print(cv) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, M = 34, w = W - M * 2, mid = 716, r = n => hash(n, 91); c.fillStyle = CREAM; c.fillRect(0, 0, W, H); c.fillStyle = BLUE; c.fillRect(M, M, w, mid - M);
+  c.textAlign = 'center'; c.fillStyle = CREAM; for (const [t, y, h] of [['The Dog', 300, 190], ['and', 410, 80], ['Duck', 610, 230]]) { c.font = `700 ${h}px ${FONT}`; c.fillText(t, W / 2, y, w - 60); } c.fillStyle = BLUE; for (const [t, y] of [['a proper pint', 896], ['18 bateman street, soho', 1052]]) { c.font = `700 100px ${FONT}`; c.font = `700 ${100 * (w - 6) / c.measureText(t).width}px ${FONT}`; c.fillText(t, W / 2, y); }
   // each crease is a soft dark fold with a thin light edge beside it
   c.lineCap = 'round'; for (let i = 0; i < 26; i++) for (const [ink, k, wide, off] of [['110,100,84', .05, 5, 0], ['255,250,235', .08, 1.4, 4]]) { const x = r(i) * W + off, y = r(i + 60) * H, l = 70 + r(i + 90) ** 2 * 420, a = 1.05 + r(i + 120) * 1.4, k2 = (r(i + 140) - .5) * .3 * l, dx = Math.cos(a) * l, dy = Math.sin(a) * l; c.strokeStyle = `rgba(${ink},${k * (.7 + r(i + 7))})`; for (const q of [1, 2]) { c.lineWidth = wide * q; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + dx / 2 - k2, y + dy / 2 + k2, x + dx, y + dy); c.stroke(); } }
   for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(248,231,201,${r(i + 300) * .22})`; c.fillRect(r(i + 400) * W, r(i + 1400) * H, 1 + r(i) * 2.4, 1 + r(i + 5) * 2.4); } // thin places in the ink
