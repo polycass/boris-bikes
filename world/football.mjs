@@ -4,7 +4,7 @@
 import { createMatch } from '../src/polystation/football/sim/index.js';
 import { unpack, held, also, readUp, writeDown, fingerprint, toText, STILL, AWAY, JOY, SECONDS } from '../src/polystation/football/net/wire.js';
 
-const LASTS = +process.env.FOOTBALL_SECONDS || SECONDS; // of play. Shorter for the tests
+const LASTS = +(process.env.FOOTBALL_SECONDS || SECONDS) || SECONDS; // of play. Shorter for the tests
 const STEP = 1000 / 60, SEND = 2 /* steps in a message */, BEHIND = 250 /* steps that are made up for after a hiccup */;
 const START = 350;       // ms before the first step, so that both have got ready
 const SILENT = 1500;     // ms without news before the computer takes over
@@ -12,7 +12,7 @@ const GONE = 45000;      // ms before a place is given up
 const LINGER = 90000;    // ms after the last whistle in which they can still play again
 const EARLY = 240;       // steps ahead of time that are taken at all
 const RATE = 60, BURST = 120; // messages a second
-const MOST = +process.env.MAX_MATCHES || 25; // matches at once. One costs about 0.5% of a processor, nearly all of it for sending: see world/README.md
+const MOST = +(process.env.MAX_MATCHES || 25) || 25; // matches at once. One costs about 0.5% of a processor, nearly all of it for sending: see world/README.md
 const WAIT = 2000, WAITS = 3;  // ms until a rider may ask for a game once more, and how often they may at once. Everybody riding is told each time
 const TELL = 500;        // ms between two such rounds of news, whoever they are about
 
