@@ -22,6 +22,10 @@ Two riders can play each other at the pitch by Blackfriars (`football.mjs`, `src
 
 Whoever sends nothing for 1.5 seconds has the computer play for them until they are back. After 45 seconds, or when they leave, their place is given up and the other plays the match out against the computer. Nothing of a match is kept.
 
+**What goes wrong in a match ends that match only.** Both players are told, the log says what it was, and everybody else rides and plays on. A rider can ask for a game three times at once and then every two seconds, and everybody riding is told who waits twice a second at most.
+
+**What a match costs:** about 0.5% of one processor and 1.9 kB/s, measured on an Apple laptop with real connections: 25 matches between 50 riders took 12% and 88 MB in all. Nearly all of that is sending 60 small messages a second; the play itself is 0.03%.
+
 `node --test tools/football/online.test.mjs` plays whole matches over pretend lines, good and poor. `tools/football/online.mjs` plays one in two real browsers.
 
 ## Run it
@@ -45,6 +49,7 @@ It logs when it opens and closes, and once a minute at most that London is full 
 | `MAX_RIDERS` | 300 unless set (70 in the `Dockerfile`, because some hosts pass on only 80 requests at a time, and each rider holds one). More are turned away and ride alone |
 | `IDLE` | 180 unless set: seconds after which a rider who sends no place, such as a tab left in the background, makes room for somebody else. The game comes back when somebody looks at that tab |
 | `HASTE` | 1 unless set. For the tests: makes the pauses and rounds of tag that many times shorter |
+| `MAX_MATCHES` | 25 unless set: how many football matches run at once. Whoever wants one more is told that every match is taken |
 | `FOOTBALL_SECONDS` | 180 unless set: how long a match lasts. For the tests |
 | `ORIGINS` | Addresses whose pages may connect, separated by commas. Unless set, only pages from the server's own address |
 
@@ -86,6 +91,8 @@ Places are binary (`wire.mjs`); the rest is JSON. A place also says whether the 
 | server | `pitch` `{wait, name, side}` | who is waiting; `wait: 0` is nobody |
 | server | `pitch` `{go: {side, seed, seconds, names, back}, whole}` | a match begins, or with `back` one goes on for somebody whose line was down |
 | server | `pitch` `{whole}`, `{gone}`, `{again}` | the match as it stands; the other has left; the other wants to play again |
+| server | `pitch` `{no}` | no game now: `full`, every match is taken, or `soon`, this rider has asked too often |
+| server | `pitch` `{off}` | the match is no more, because it failed or the server is new. It does not count |
 | both | football (binary, first byte 252) | buttons, see `src/polystation/football/net/wire.js` |
 | both | `bell`, `sorry` | rung or said, and heard by those nearby |
 

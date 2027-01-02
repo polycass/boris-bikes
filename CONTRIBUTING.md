@@ -17,6 +17,8 @@ What you contribute is published under the [MIT licence](LICENSE), like the rest
 
 Only add models, pictures, sounds or data that are CC0 or CC BY 4.0, and add their credit in the same pull request (`src/credits/`, `src/credits.js`). No logos or brand names on models.
 
+One exception: most of the football players' movements in `public/data/football/` come from Google Research Football, under Apache 2.0. The licence and what was changed are in `src/polystation/football/movements-licence.txt`. For anything else under another licence, ask first.
+
 ## Keep private things out
 
 No passwords, keys, `.env` files, or paths and addresses from your own computer. Settings come from environment variables: `SITE_URL`, `COUNT_URL` and `WORLD_URL` when building; `DATABASE_URL`, `STATS_PASSWORD` and `ORIGINS` for the counter.

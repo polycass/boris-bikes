@@ -137,7 +137,7 @@
 
 /* ---- change of picture. left is set in wipe.js */
 .fb[data-screen=pause] .fb-wipe { display: none }
-.fb-wipe { position: absolute; inset: 0; z-index: 9; overflow: hidden; visibility: hidden; display: grid; place-items: center } .fb-wipe i { position: absolute; top: -1px; bottom: -1px; width: calc((100vw + 80vh) / 9 + 2px) } .fb-wipe .fb-near { background: var(--near) } .fb-wipe .fb-deep { background: var(--deep) } .fb-wipe .fb-mid { background: var(--mid) } .fb-wipe .fb-steel { background: var(--steel) } .fb-wipe .fb-violet { background: var(--violet) } .fb-wipe img { position: relative; width: min(56vw, 88vh, 520px); height: auto }
+.fb-wipe { position: absolute; inset: 0; z-index: 9; overflow: hidden; visibility: hidden; display: grid; place-items: center } .fb-wipe i { position: absolute; top: -1px; bottom: -1px; width: calc((100vw + 80vh) / 9 + 2px) } .fb-wipe .fb-near { background: var(--near) } .fb-wipe .fb-deep { background: var(--deep) } .fb-wipe .fb-mid { background: var(--mid) } .fb-wipe .fb-steel { background: var(--steel) } .fb-wipe .fb-violet { background: var(--violet) } .fb-wipe b { position: relative; color: #fff; font: 800 min(13vw, 20vh, 120px)/1 Oxanium, 'Arial Narrow', Arial, sans-serif; white-space: nowrap }
 
 /* ---- the three panels: they snap in row by row, answer what is picked, and the main button goes down like a key */
 .fb-panel { animation: fb-panel .34s cubic-bezier(.2, 1.3, .4, 1) both } @keyframes fb-panel { from { opacity: 0; transform: translateY(50px) rotate(-1.6deg) scale(.95) } }

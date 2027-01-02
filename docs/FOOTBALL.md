@@ -2,14 +2,16 @@
 
 Five-a-side street football in a cage at Blackfriars, on the real pitch by Queen Victoria Street (51.510888, -0.100378).
 
+![A match in the cage](pictures/football.webp)
+
 ## Design
 
 - **Getting in:** ride up, park at the gate, press E (tap the hint on a phone), pick a side and a difficulty, kick off. Full time offers Play again or Back to the bike. You can leave at any time; that loses the match. Football marker on the city map, floodlights visible from the road at night.
 - **Match:** a keeper and four outfield each. Three minutes. A draw goes to golden goal. Goals alone decide the score. Play stops only for goals: the ball comes back off the boards and the cage. No throw-ins, corners, offside, fouls or headers.
 - **Moves:** pass, through ball, lofted pass, shot (one button, hold for power), first-time pass and shot, standing tackle, slide tackle, calling a teammate to press, sprint with stamina, switching player, passes off the wall, and three tricks: step-over, drag-back, nutmeg. The computer plays both keepers.
 - **Difficulty:** Easy, Normal (default), Hard.
-- **Teams:** PolyStation light mode (off-white shirt, violet trim) against dark mode (near-black shirt, violet trim).
-- **Look:** raised side camera following the ball. Score and clock top left, player name and stamina at the bottom, small radar, power bar under the player, goal replay, full-time screen with shots and possession. PolyStation style: violet `#A58BFF`, deep violet `#33305a` to `#1b1830`, near black `#0d0c14`, cold steel greys. No neon grid, no pink or purple glow haze.
+- **Teams:** Light (off-white shirt, violet trim) against Dark (near-black shirt, violet trim). The name on the shirts and the boards, The Cage, is made up and drawn in `sign.js`. No real clubs, makers or logos.
+- **Look:** raised side camera following the ball. Score and clock top left, player name and stamina at the bottom, small radar, power bar under the player, goal replay, full-time screen with shots and possession. Colours: violet `#A58BFF`, deep violet `#33305a` to `#1b1830`, near black `#0d0c14`, cold steel greys. No neon grid, no pink or purple glow haze.
 - **Atmosphere:** a few people watching at the cage; kick, cage rattle, whistle and crowd sounds; no commentary. Wins and best score are remembered.
 
 | | Xbox / PlayStation pad | Keyboard |
@@ -138,6 +140,6 @@ Rules that must hold, or two computers drift apart:
 
 **What differs from a match against the computer.** Time never stops: no holds, no slow motion in play, and the menu does not pause. Both see every goal again; play goes on when both have, or after 9 seconds. Goals and whistles wait for the server's word. Two people get the same help from their own team, so nobody picks a difficulty. Wins against people are counted apart.
 
-**When somebody goes.** After 1.5 s of silence the computer plays for them until they are back. After 45 s, or if they leave, the other plays it out against the computer.
+**When somebody goes.** After 1.5 s of silence the computer plays for them until they are back. After 45 s, or if they leave, the other plays it out against the computer. If the match itself is lost, because it failed or the server is new, both are told and are back at the first screen; it does not count.
 
 Checks: `tools/football/online.test.mjs` (whole matches over good and poor lines), `tools/football/online.mjs` (two real browsers). Messages and settings: `world/README.md`.

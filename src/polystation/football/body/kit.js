@@ -38,7 +38,7 @@ export function paint({ team, keeper, number, skin, hair, style, beard, logo, se
     for (const m of [-1, 1]) { const seam = [[m * .15, 1.3], [m * .115, 1.08, m * .15, .8]]; path(kit.panel, 0, shirt, [m * .3, 1.36], ...seam, [m * .3, .8]); path(kit.trim, 5, shirt, [m * .19, 1.36], ...seam); }
     rect(kit.trim, 0, Y(.893), w, 7); rect(kit.trim, 0, 0, w, Y(1.522)); for (const m of [-1, 1]) path(kit.trim, 7, shirt, [m * .07, 1.5], [m * .2, 1.452]); weave(w, h);
   });
-  area('front', '', () => { // the supplied logo, unaltered; the light shirt carries it on a near-black panel
+  area('front', '', () => { // the name of the pitch; the light shirt carries it on a near-black panel
     const W = 150, H = W * logo.height / logo.width, x = X(0) - W / 2, y = Y(1.365) - H / 2; if (kit.plate) { g.fillStyle = NIGHT; g.beginPath(); g.roundRect(x - 13, y - 11, W + 26, H + 22, 7); g.fill(); }
     g.imageSmoothingQuality = 'high'; g.drawImage(logo, x, y, W, H);
   });

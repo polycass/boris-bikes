@@ -2,12 +2,13 @@
 import { make, move, TEAM, SPRING } from './dom.js';
 import { controlsHTML } from './controls.js';
 import { createResult } from './result.js';
+import { NAME, PLACE } from '../sign.js';
 const LEVELS = [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']];
 const GUARD = 600;                      // ms after full time in which a button still being hammered does nothing
 const LEAVING = 420;                    // ms the setup screen takes to fly off after Kick off, while the match already runs
 
 const KITS = [{ body: '#efecf4', trim: '#a58bff', fold: '#d3cfdf', panel: true }, { body: '#17151f', trim: '#a58bff', fold: '#2b2838' }];
-const shirt = ({ body, trim, fold, panel }) => `<svg viewBox="0 0 120 112" aria-hidden="true"><path d="M42 6 14 18 2 46l19 9 7-11v62h64V44l7 11 19-9-12-28L78 6c-4 9-32 9-36 0z" fill="${body}"/><path d="M33 52v50M87 52v50M28 44c3-8 4-14 4-20M92 44c-3-8-4-14-4-20" stroke="${fold}" stroke-width="2.4" fill="none"/><path d="M42 6c4 9 32 9 36 0l5 2c-6 15-40 15-46 0zM2 46l19 9 2-4-19-9zM118 46l-19 9-2-4 19-9zM28 101h64v5H28z" fill="${trim}"/>${panel ? '<rect x="39" y="34" width="42" height="24" rx="1.5" fill="#0d0c14"/>' : ''}<image href="./brand/polystation-white.png" x="42" y="37.5" width="36" height="17"/></svg>`;
+const shirt = ({ body, trim, fold, panel }) => `<svg viewBox="0 0 120 112" aria-hidden="true"><path d="M42 6 14 18 2 46l19 9 7-11v62h64V44l7 11 19-9-12-28L78 6c-4 9-32 9-36 0z" fill="${body}"/><path d="M33 52v50M87 52v50M28 44c3-8 4-14 4-20M92 44c-3-8-4-14-4-20" stroke="${fold}" stroke-width="2.4" fill="none"/><path d="M42 6c4 9 32 9 36 0l5 2c-6 15-40 15-46 0zM2 46l19 9 2-4-19-9zM118 46l-19 9-2-4 19-9zM28 101h64v5H28z" fill="${trim}"/>${panel ? '<rect x="39" y="34" width="42" height="24" rx="1.5" fill="#0d0c14"/>' : ''}<g fill="#fff" font-family="Oxanium, Arial, sans-serif" font-weight="800" text-anchor="middle"><text x="60" y="47" font-size="8.4" textLength="36" lengthAdjust="spacingAndGlyphs">${NAME}</text><text x="60" y="53.5" font-size="4.4">${PLACE}</text></g></svg>`;
 
 const WHO = [['', 'Computer'], ['rider', 'Another rider']];
 const HOW = '<div class="fb-how"><h3>Controls</h3><div class="fb-ref"></div></div>';

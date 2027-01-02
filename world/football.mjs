@@ -12,6 +12,9 @@ const GONE = 45000;      // ms before a place is given up
 const LINGER = 90000;    // ms after the last whistle in which they can still play again
 const EARLY = 240;       // steps ahead of time that are taken at all
 const RATE = 60, BURST = 120; // messages a second
+const MOST = +process.env.MAX_MATCHES || 25; // matches at once. One costs about 0.5% of a processor, nearly all of it for sending: see world/README.md
+const WAIT = 2000, WAITS = 3;  // ms until a rider may ask for a game once more, and how often they may at once. Everybody riding is told each time
+const TELL = 500;        // ms between two such rounds of news, whoever they are about
 
 class Room {
   constructor(a, b, now) { this.seats = [a, b].map(r => ({ r, code: r.code, name: r.name, news: new Map(), last: STILL, late: 0, top: -1, heard: now, gone: false, again: false })); this.fresh(now); }
@@ -34,35 +37,49 @@ class Room {
 }
 
 export class Football {
-  constructor(say, all) { this.say = say; this.all = all; this.queue = []; this.rooms = new Set(); this.timer = null; }
+  /** grumble(what): writes to the log. */
+  constructor(say, all, grumble = console.error) { this.say = say; this.all = all; this.grumble = grumble; this.queue = []; this.rooms = new Set(); this.timer = this.telling = null; this.toldAt = 0; this.pause = TELL; }
 
   /** What riders hear about the pitch: who is waiting for somebody to play. */
   board() { const q = this.queue[0]; return { t: 'pitch', wait: q ? q.r.id : 0, name: q ? q.r.name : 0, side: q ? q.side : 0, playing: this.rooms.size }; }
-  tell() { const b = this.board(); for (const r of this.all()) if (r.code) this.say(r, b); }
+  tell() {
+    if (this.telling) return; const rest = this.toldAt + this.pause - Date.now(); if (rest > 0) { this.telling = setTimeout(() => { this.telling = null; this.tell(); }, rest); this.telling.unref(); return; }
+    this.toldAt = Date.now(); const b = this.board(); for (const r of this.all()) if (r.code) this.say(r, b);
+  }
+  /** May this rider ask for a game now? Only asking is limited: whoever asks can always stop, and stopping is only news after asking. */
+  may(r, now) { r.waits = Math.min(WAITS, (r.waits ?? WAITS) + (now - (r.waited ?? now)) / WAIT); r.waited = now; if (r.waits < 1) return false; r.waits--; return true; }
 
   hear(r, m, now = Date.now()) {
     const p = r.pitch;
-    if (m.do === 'wait') { if (p) return; const side = m.side === 1 ? 1 : 0, i = this.queue.findIndex(q => q.r !== r); this.queue = this.queue.filter(q => q.r !== r); if (i < 0) this.queue.push({ r, side }); else this.pair(this.queue.shift(), { r, side }, now); this.tell(); }
-    if (m.do === 'stop') this.leave(r, now);
-    if (m.do === 'whole' && p && now - (p.s.asked || 0) > 500) { p.s.asked = now; const whole = p.room.whole(); this.say(r, { t: 'pitch', whole }); }
-    if (m.do === 'again' && p?.room.over) { p.s.again = true; const o = p.room.seats.find(s => s !== p.s); if (o.gone) return this.say(r, { t: 'pitch', gone: 1 }); if (o.again) { p.room.fresh(now); this.start(p.room); } else if (o.r) this.say(o.r, { t: 'pitch', again: 1 }); }
+    if (m.do === 'wait') {
+      if (p) return; const no = !this.may(r, now) ? 'soon' : this.rooms.size >= MOST && !this.queue.some(q => q.r === r) ? 'full' : ''; if (no) { this.leave(r); return this.say(r, { t: 'pitch', no }); }
+      const side = m.side === 1 ? 1 : 0, i = this.queue.findIndex(q => q.r !== r); this.queue = this.queue.filter(q => q.r !== r); if (i < 0) this.queue.push({ r, side }); else if (this.rooms.size < MOST) this.pair(this.queue.shift(), { r, side }, now); this.tell();
+    }
+    if (m.do === 'stop') this.leave(r);
+    if (m.do === 'whole' && !p) this.say(r, { t: 'pitch', off: 1 }); // the match they mean is no more, as after a new version of this server
+    if (m.do === 'whole' && p && now - (p.s.asked || 0) > 500) this.guard(p.room, () => { p.s.asked = now; const whole = p.room.whole(); this.say(r, { t: 'pitch', whole }); });
+    if (m.do === 'again' && p?.room.over) { p.s.again = true; const o = p.room.seats.find(s => s !== p.s); if (o.gone) return this.say(r, { t: 'pitch', gone: 1 }); if (o.again) this.guard(p.room, () => { p.room.fresh(now); this.start(p.room); }); else if (o.r) this.say(o.r, { t: 'pitch', again: 1 }); }
   }
   bytes(r, data, now = Date.now()) {
     r.balls = Math.min(BURST, (r.balls ?? BURST) + (now - (r.balled || now)) / 1000 * RATE); r.balled = now; if (r.balls < 1) return; r.balls--;
-    const m = readUp(new DataView(data.buffer, data.byteOffset, data.length)); if (!m) return r.ws.close(1008, 'bad football'); if (r.pitch) r.pitch.room.hear(r.pitch.s, m, now); // or the match has just ended
+    const m = readUp(new DataView(data.buffer, data.byteOffset, data.length)); if (!m) return r.ws.close(1008, 'bad football'); const p = r.pitch; if (p) this.guard(p.room, () => p.room.hear(p.s, m, now)); // or the match has just ended
   }
 
   /** Who waited longest gets the side they asked for. */
   pair(q, z, now) { const [a, b] = q.side ? [z.r, q.r] : [q.r, z.r], room = new Room(a, b, now); this.rooms.add(room); room.seats.forEach(s => { s.r.pitch = { room, s }; }); this.start(room); this.timer ??= setInterval(() => this.tick(), 8); }
   start(room, only = null, whole) { room.seats.forEach((s, side) => { if (s.r && (!only || s === only)) this.say(s.r, { t: 'pitch', go: { side, seed: room.seed, seconds: LASTS, names: room.seats.map(q => q.name), back: !!only }, whole }); }); }
 
+  /** What goes wrong in a match ends that match, and nothing else: not the others, and not London. */
+  guard(room, f) { try { f(); } catch (e) { this.fail(room, e); } }
+  fail(room, e) { const R = room.seats.map(s => s.r).filter(Boolean); this.close(room); this.grumble('A football match failed and was closed: ' + (e?.stack || e)); for (const r of R) this.say(r, { t: 'pitch', off: 1 }); }
+
   tick(now = Date.now()) {
-    for (const room of this.rooms) {
+    for (const room of this.rooms) this.guard(room, () => {
       const due = Math.floor((now - room.from) / STEP); if (due - room.n > BEHIND) room.from = now - room.n * STEP; else if (!room.over || now - room.over < 9000) while (room.n < due) room.step(now);
       if (!room.over && room.match.state.phase === 'over') room.over = now;
       if (!room.over) for (const s of room.seats) if (!s.gone && now - s.heard > GONE) this.quit(room, s);
       if (room.seats.every(s => s.gone) || (room.over && now - room.over > LINGER)) this.close(room);
-    }
+    });
     if (!this.rooms.size) { clearInterval(this.timer); this.timer = null; }
   }
   quit(room, s) { s.gone = true; if (s.r) s.r.pitch = null; s.r = null; const o = room.seats.find(q => q !== s); if (!o.gone && o.r) this.say(o.r, { t: 'pitch', gone: 1 }); }
@@ -75,7 +92,7 @@ export class Football {
   swap(old, r) { for (const q of this.queue) if (q.r === old) q.r = r; }
   /** Somebody has come, perhaps back to a match that still goes on. */
   hello(r) {
-    for (const room of this.rooms) for (const s of room.seats) if (!s.gone && s.code === r.code) { s.r = r; r.pitch = { room, s }; this.start(room, s, room.whole()); }
+    for (const room of this.rooms) for (const s of room.seats) if (!s.gone && s.code === r.code) this.guard(room, () => { s.r = r; r.pitch = { room, s }; this.start(room, s, room.whole()); });
     if (this.queue.length) this.say(r, this.board());
   }
 }

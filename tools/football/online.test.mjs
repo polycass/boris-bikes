@@ -9,7 +9,7 @@ import { makeBot } from './bot.mjs';
 
 /** ms: how long a message takes one way. jitter: ms more at worst. Messages never overtake each other, as on a real line. */
 function game({ ms = 40, jitter = 15, fps = 60, seed = 3 } = {}) {
-  const random = makeRandom(seed), wires = []; let now = 1000; performance.now = () => now; const riders = [], football = new Football((r, m) => r.to(JSON.stringify(m)), () => riders); football.timer = 1;
+  const random = makeRandom(seed), wires = []; let now = 1000; performance.now = () => now; const riders = [], football = new Football((r, m) => r.to(JSON.stringify(m)), () => riders); football.timer = 1; football.pause = 0;
   const wire = take => { let last = 0; const w = { cut: false, put(m) { if (w.cut) return; last = Math.max(last, now + ms + random() * jitter); wires.push({ at: last, go: () => { if (!w.cut) take(m); } }); } }; return w; };
   function rider(name) {
     const down = wire(m => typeof m === 'string' ? p.told(JSON.parse(m)) : p.duel?.hear(m)), up = wire(m => typeof m === 'string' ? football.hear(r, JSON.parse(m), now) : football.bytes(r, Buffer.from(m), now));

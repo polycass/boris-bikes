@@ -1,14 +1,15 @@
-// The change of picture to and from a replay: slanted bars close over everything, the logo stands on them for a moment, and they run on.
+// The change of picture to and from a replay: slanted bars close over everything, the name of the pitch stands on them for a moment, and they run on.
 // Where every bar is depends on k alone, so it keeps step with the cut that index.js makes at .5.
 import { make, calm } from './dom.js';
+import { NAME } from '../sign.js';
 const BARS = ['near', 'steel', 'deep', 'mid', 'near', 'violet', 'deep', 'mid', 'near'];
 const COVERED = .37;               // k at which the last bar is home; it all runs backwards from 1 - COVERED
 const LEAD = .5;                   // share of the way in by which the last bar starts after the first
-const LOGO = [.27, .4];            // k between which the logo comes in
+const LOGO = [.27, .4];            // k between which the name comes in
 const share = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 
 export function createWipe(parent) {
-  const n = BARS.length, el = make('div', 'fb-wipe', `${BARS.map((c, i) => `<i class="fb-${c}" style="left:calc((100vw + 80vh) * ${i / n} - 40vh)"></i>`).join('')}<img src="./brand/polystation-white.png" alt="">`, parent); el.setAttribute('aria-hidden', 'true');
+  const n = BARS.length, el = make('div', 'fb-wipe', `${BARS.map((c, i) => `<i class="fb-${c}" style="left:calc((100vw + 80vh) * ${i / n} - 40vh)"></i>`).join('')}<b>${NAME}</b>`, parent); el.setAttribute('aria-hidden', 'true');
   const bars = [...el.querySelectorAll('i')], logo = el.lastChild, far = n * 100 + 60; let was = 0; // % of a bar's own width: past the edge
   return k => {
     if (k === was) return; was = k; const out = k > .5, q = out ? 1 - k : k; // q runs 0 to .5 and back

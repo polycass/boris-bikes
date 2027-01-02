@@ -1,4 +1,5 @@
 // Boards, fence and roof net. Two draws: everything solid, everything woven. Both shake outwards from where the ball hit, and drop out of the way on the side the camera looks in from.
+import { wordmark, football } from '../sign.js';
 import * as THREE from 'three';
 import { PITCH, BAY, GATE, SIDE } from './size.js';
 import { box, bar, join, dress } from './shapes.js';
@@ -20,10 +21,9 @@ const CREST = `
 float crestAt(vec3 p) { float top = 0.; for (int i = 0; i < ${HITS}; i++) if (uHit[i].w > .012) { float d = distance(p, uHit[i].xyz), e = (uHow[i].x * ${RUN.toFixed(1)} - d) * 2.2; top = max(top, exp(-e * e) * exp(-d * .22) * min(1., uHit[i].w * (uHow[i].w > .5 ? 6. : 15.))); } return top; }`;
 const PICS = [['wide', VIOLET], ['none', DEEP], ['mark', BLACK], ['none', DEEP]]; // the run of boards, again and again
 
-// ---------- the pictures on the boards: the supplied logos as they are, white on dark
+// ---------- the pictures on the boards: the name of the pitch and a football, white on dark
 async function boards() {
-  const get = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('logo ' + src)); i.src = src; });
-  const [wide, mark] = await Promise.all(['./brand/polystation-white.png', './brand/p-logomark.svg'].map(get));
+  const wide = await wordmark(), mark = football();
   const w = 1024, h = 512, c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d');
   PICS.forEach(([what, hex], i) => {
     const x = i % 2 * w, y = (i >> 1) * h; g.fillStyle = '#' + hex.toString(16).padStart(6, '0'); g.fillRect(x, y, w, h);

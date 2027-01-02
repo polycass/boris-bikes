@@ -31,7 +31,7 @@ const codeOf = key => createHash('sha256').update('rider ' + key).digest('base64
 /** Lets go of what crowd() holds back for a rider. Everything but the pedestrians goes out at once, and takes them along. */
 const loose = r => { if (r.kept) { r.kept = 0; r.line.uncork(); } };
 const say = (r, m) => { if (r.ws.readyState === 1) { r.ws.send(JSON.stringify(m)); loose(r); } };
-const tag = new Tag(say), football = new Football(say, () => riders);
+const tag = new Tag(say), football = new Football(say, () => riders, grumble);
 /** What the server itself knows about a rider and puts into the first byte of their place. */
 const marks = (r, now) => (r.calm || now < r.safe ? SAFE : 0) | (r.round?.it === r ? IT : 0) | (r.round ? PLAYS : 0);
 const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

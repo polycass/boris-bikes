@@ -5,6 +5,7 @@ import { TEAM } from '../ui/dom.js';
 
 const REMIND = 90000;          // ms before riders are told again that somebody is waiting
 const QUIET = 1200;            // ms without news in a match before you are told
+const LOST = 5000;             // ms without news before the server is asked whether the match is still there
 
 export class Rider {
   constructor(game, line) { this.game = game; this.line_ = line; this.side = 0; this.searching = this.gone = false; this.waits = 0; this.name = this.other = ''; this.toldAt = -REMIND; if (line) line.pitch = this; }
@@ -12,6 +13,7 @@ export class Rider {
   get there() { return !!this.line_?.there; }
   get up() { return !!this.line_?.code; }
   get invite() { return this.waits ? `Play five-a-side with ${this.name}` : 'Play five-a-side'; }
+  get playing() { const d = this.game.duel; return !!d && !this.gone && d.facts.phase !== 'over'; }
   say(m) { this.line_?.send(JSON.stringify({ t: 'pitch', ...m })); }
   send(bytes) { this.line_.send(bytes); }
   /** What both of you did, sixty times a second. */
@@ -32,7 +34,7 @@ export class Rider {
   }
 
   /** The line has come up or gone down. */
-  line(up) { if (up && this.searching) this.say({ do: 'wait', side: this.side }); if (!up) this.waits = 0; this.show(); }
+  line(up) { if (up && this.searching) this.say({ do: 'wait', side: this.side }); if (up && this.playing) this.say({ do: 'whole' }); /* is the match still there? */ if (!up) this.waits = 0; this.show(); }
 
   /** News from the server. */
   told(m) {
@@ -41,6 +43,9 @@ export class Rider {
     if (m.go) this.start(m.go);
     if (m.whole && G.duel) G.duel.repair(m.whole);
     if (m.gone && G.duel) { this.gone = true; if (G.screen === 'over') G.ui.rematch(`${this.other} has left`, 'New match'); }
+    if (m.no) { this.searching = false; this.show(m.no === 'full' ? 'Every match is taken just now. Try again in a minute, or play the computer.' : 'That was quick. Wait a few seconds, then try again.'); }
+    if (m.off && this.playing) { G.setup(); G.g.finish.fresh = true; this.show('The match broke off, and does not count. Kick off to look for somebody again.'); }
+    else if (m.off && G.duel) { this.gone = true; if (G.screen === 'over') G.ui.rematch('', 'New match'); }
     if (m.again && G.duel) { this.wants = true; G.ui.rematch(`${this.other} wants to play again`); }
   }
   start(go) {
@@ -57,7 +62,7 @@ export class Rider {
   /** Once a frame in a match: says what is wrong, if anything is. */
   watch() {
     const G = this.game, d = G.duel, ui = G.ui; if (!d) return ui.note('');
-    const over = d.facts.phase === 'over'; if (over) return ui.note(''); const mute = performance.now() - d.heardAt;
+    const over = d.facts.phase === 'over'; if (over) return ui.note(''); const mute = performance.now() - d.heardAt; if (mute > LOST && this.up && this.playing) d.lost();
     ui.note(mute > QUIET ? 'Connection lost. Trying to get back' : this.gone ? `${this.other} has left. The computer plays on for them` : d.away ? `${this.other} is not answering. The computer plays for them` : G.watched && d.facts.phase === 'goal' && G.screen === 'play' ? `${this.other} is still watching the replay` : '');
   }
 }

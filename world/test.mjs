@@ -1,6 +1,7 @@
 // Plays the server with small pretend riders: node test.mjs, or node test.mjs knock for those with that word in their name. `node test.mjs load 300` rides that many at once instead and prints what it costs.
 import { spawn, spawnSync } from 'node:child_process'; import { chmodSync, mkdtempSync, mkdirSync, readdirSync, renameSync, truncateSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import http from 'node:http'; import { gzipSync } from 'node:zlib'; import net from 'node:net'; import assert from 'node:assert/strict'; import WebSocket from 'ws';
 import { write, read, unpack, tidy, SIZE, VOICE, packVoice, unpackVoice, PEOPLE, packPeople, unpackPeople, FLAT } from './wire.mjs';
+import { Football } from './football.mjs';
 import { Live, closures, troubles, docks, usual, weather } from './live.mjs';
 const port = process.env.TEST_PORT || '5393', PORT = +port, at = `localhost:${PORT}`, crowd = process.argv[2] === 'load' ? +process.argv[3] || 200 : 0, site = mkdtempSync(path.join(tmpdir(), 'site-')); writeFileSync(path.join(site, 'index.html'), 'the game'); writeFileSync(path.join(site, '.secret'), 'no'); mkdirSync(path.join(site, 'assets')); writeFileSync(path.join(site, 'assets', 'a.js'), '1'); writeFileSync(site + '-other', 'no');
 const p = spawn(process.execPath, ['server.mjs'], { cwd: import.meta.dirname, env: { ...process.env, PORT, SITE: site, ORIGINS: '', LIVE: 'off', MAX_RIDERS: crowd ? crowd + 5 : 8, HASTE: crowd ? '1' : '10' }, stdio: ['ignore', 'pipe', 'inherit'] }); process.on('exit', () => p.kill('SIGKILL')); await new Promise(r => p.stdout.once('data', r));
@@ -49,6 +50,21 @@ const tests = {
   async 'a rider moves to a new line without the others noticing, even when London is full'() {
     const L = []; for (let i = 0; i < 8; i++) L.push(keep(await rider(), i, 0)); const [a, b] = L; await till(() => a.met.size === 7 && b.met.size === 7, 'everybody'); let parted = 0; a.w.on('message', (d, bin) => { if (!bin && JSON.parse(d).t === 'part') parted++; });
     const b2 = await rider({ key: b.key }); assert.equal(b2.hi.id, b.hi.id); await till(() => b.closed === 4001 && b2.met.size === 7, 'the change'); clearInterval(b.beat); keep(b2, 1, 0); await wait(300); assert.equal(parted, 0); assert(a.last.list.some(q => q.id === b.hi.id)); assert.equal((await rider()).closed, 4002); for (const r of [...L, b2]) { clearInterval(r.beat); r.w.close(); } await wait(200);
+  },
+  async 'football: a match that fails is closed, and the others go on'() {
+    const said = [], log = [], R = ['a', 'b', 'c', 'd'].map((code, id) => ({ id, code, name: code, ws: { readyState: 1, bufferedAmount: 0, send() {}, close() {} } })), f = new Football((r, m) => said.push([r.code, m]), () => R, what => log.push(what)); f.timer = 1; // time is pretend
+    R.forEach(r => f.hear(r, { do: 'wait', side: 0 }, 1000)); assert.equal(f.rooms.size, 2); const [bad, good] = f.rooms, off = () => said.filter(([, m]) => m.off).map(([c]) => c); f.tick(2000); assert(bad.n > 0 && good.n > 0);
+    bad.match.stepBoth = () => { throw new Error('a bad bounce'); }; const was = good.n; f.tick(3000); assert.deepEqual([...f.rooms], [good]); assert(good.n > was); assert.deepEqual(off(), ['a', 'b']); assert.equal(log.length, 1); assert(log[0].includes('a bad bounce')); assert.equal(R[0].pitch, null);
+    f.hear(R[0], { do: 'wait', side: 0 }, 9000); f.hear(R[1], { do: 'wait', side: 0 }, 9000); assert.equal(f.rooms.size, 2, 'they can play again'); f.hear(R[0], { do: 'stop' }, 9000); f.hear(R[0], { do: 'whole' }, 9000); assert.deepEqual(off(), ['a', 'b', 'a'], 'whoever asks for a match that is no more is told');
+    good.match.copy = () => { throw new Error('a torn page'); }; f.hear(R[2], { do: 'whole' }, 9000); assert(!f.rooms.has(good)); assert.equal(log.length, 2); f.drop(R[1]); f.hear(R[3], { do: 'stop' }, 9000); clearTimeout(f.telling);
+  },
+  async 'football: only so many matches at once, and nobody can have everybody told again and again'() {
+    await another(3, { MAX_MATCHES: 1 }, async ({ port }) => {
+      const L = []; for (let i = 0; i < 4; i++) { const r = await rider({ port }); r.news = []; r.w.on('message', (d, b) => { if (!b) { const m = JSON.parse(d); if (m.t === 'pitch') r.news.push(m); } }); r.ask = what => r.w.send(JSON.stringify({ t: 'pitch', side: 0, do: what })); L.push(r); } const [a, b, c, d] = L;
+      for (let i = 0; i < 20; i++) { a.ask('wait'); a.ask('stop'); } await wait(1300); assert.equal(a.news.filter(m => m.no === 'soon').length, 17); assert(d.news.length > 0 && d.news.length <= 4, `told ${d.news.length} times`); assert.equal(d.news.at(-1).wait, 0, 'the last word is right'); assert.equal(a.closed, undefined);
+      b.ask('wait'); await till(() => d.news.at(-1).wait === b.hi.id, 'who waits'); c.ask('wait'); await till(() => b.news.some(m => m.go) && c.news.some(m => m.go), 'a match'); d.ask('wait'); await till(() => d.news.some(m => m.no === 'full'), 'every match is taken');
+      b.ask('stop'); c.ask('stop'); await wait(100); d.ask('wait'); await till(() => d.news.at(-1).wait === d.hi.id, 'a place again'); for (const r of L) r.w.close();
+    });
   },
   async 'whoever sends far too much is sent away'() {
     const calm = keep(await rider(), 0, 0), loud = await rider(); for (let i = 0; i < 200; i++) loud.w.send('{"t":"map"}'); await till(() => loud.closed === 1008, 'the end of it'); assert.equal(calm.closed, undefined); clearInterval(calm.beat); calm.w.close(); await wait(200);
